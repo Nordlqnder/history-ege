@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="192.png"><meta name="theme-color" content="#155640"><title>История ЕГЭ — 14.2</title><style>body{font:16px system-ui;background:#f7f8f3;color:#153e32;margin:0;padding:24px}main{max-width:420px;margin:8vh auto;background:white;border:1px solid #ddd;border-radius:20px;padding:24px}input,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;border-radius:8px;margin:8px 0}input{border:1px solid #aaa}button{background:#185843;color:white;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}small{color:#53645d}</style><main><h1>История ЕГЭ</h1><p>14.2 · синхронизация прогресса</p><section id="ya"><label><input style="width:auto" id="trust" type=checkbox checked> Запомнить вход на личном устройстве</label><button id="yaLogin">Войти через Яндекс</button><button id="localLogin" type="button">Продолжить локально</button><p id="yaStatus" role="status"></p></section><form id="unlock" hidden><label>Код доступа<input id="code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="go">Открыть тренажёр</button></form><p id="status" role="status"></p><details><summary>Диагностика</summary><pre id="diag13" style="white-space:pre-wrap"></pre></details><small>На общем устройстве нажми «Выйти» после занятия.</small></main><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="192.png"><meta name="theme-color" content="#155640"><title>История ЕГЭ — 14.3</title><style>body{font:16px system-ui;background:#f7f8f3;color:#153e32;margin:0;padding:24px}main{max-width:420px;margin:8vh auto;background:white;border:1px solid #ddd;border-radius:20px;padding:24px}input,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;border-radius:8px;margin:8px 0}input{border:1px solid #aaa}button{background:#185843;color:white;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}small{color:#53645d}</style><main><h1>История ЕГЭ</h1><p>14.3 · синхронизация прогресса</p><section id="ya"><label><input style="width:auto" id="trust" type=checkbox checked> Запомнить вход на личном устройстве</label><button id="yaLogin">Войти через Яндекс</button><button id="localLogin" type="button">Продолжить локально</button><p id="yaStatus" role="status"></p></section><form id="unlock" hidden><label>Код доступа<input id="code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="go">Открыть тренажёр</button></form><p id="status" role="status"></p><details><summary>Диагностика</summary><pre id="diag13" style="white-space:pre-wrap"></pre></details><small>На общем устройстве нажми «Выйти» после занятия.</small></main><script>
 (()=>{
 const salt=Uint8Array.from(atob('mj0YcQSWpLjXkDymk0lX8g=='),c=>c.charCodeAt(0)),iv=Uint8Array.from(atob('G7IwHJ/IXsiCabu4'),c=>c.charCodeAt(0));const form=document.querySelector('#unlock'),status=document.querySelector('#status'),go=document.querySelector('#go');
 async function keyDB(mode,value){return new Promise((resolve,reject)=>{const r=indexedDB.open('history14-keys',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('keys',mode),store=tx.objectStore('keys'),req=mode==='readonly'?store.get('library-v1'):value?store.put(value,'library-v1'):store.delete('library-v1');tx.oncomplete=()=>{db.close();resolve(req.result)};tx.onerror=()=>{db.close();reject(tx.error)}}})}
@@ -152,12 +152,12 @@ window.mount14=()=>{
 
  const panel=el('account9')
  panel.style.justifyContent='flex-start'
- panel.innerHTML='<span role=status id=cloud14></span><details><summary>Настройки</summary><div id=settings141><strong>История · 14.2</strong><span id=offline141>Проверяем офлайн-доступ…</span><span id=full141></span><button id=now14>Синхронизировать сейчас</button><button id=login14>Войти через Яндекс</button><button id=backup14>Скачать прогресс</button><button id=merge14>Добавить из копии</button><input id=file14 hidden type=file accept=".json"><button id=leave14>Выйти</button><details style="width:100%"><summary>Диагностика</summary><pre style="white-space:pre-wrap" id=diag13></pre><button id=copy14>Скопировать диагностику</button></details></div></details>'
+ panel.innerHTML='<span role=status id=cloud14></span><details><summary>Настройки</summary><div id=settings141><strong>История · 14.3</strong><span id=offline141>Проверяем офлайн-доступ…</span><span id=full141></span><button id=now14>Синхронизировать сейчас</button><button id=login14>Войти через Яндекс</button><button id=backup14>Скачать прогресс</button><button id=merge14>Добавить из копии</button><input id=file14 hidden type=file accept=".json"><button id=leave14>Выйти</button><details style="width:100%"><summary>Диагностика</summary><pre style="white-space:pre-wrap" id=diag13></pre><button id=copy14>Скопировать диагностику</button></details></div></details>'
  const d=store.data
  const launchExam=document.createElement('button')
 launchExam.textContent='ЕГЭ № 1'
 launchExam.id='exam1'
-panel.prepend(launchExam)
+window.practice143=()=>launchExam.click()
 launchExam.onclick=()=>{
 const dlg=document.createElement('dialog')
 dlg.id='e1'
@@ -169,8 +169,9 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.rando
 const count=a=>new Set(a.map(c=>c.a)).size
 let round,total,questions,area,used,errors
 function page(html){
-dlg.innerHTML='<style>#e1 button,#e1 select{min-height:44px;max-width:100%;margin:4px 0;font:inherit}#e1 label{display:grid;grid-template-columns:1fr 66px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #dfe7df}#e1 p{margin:12px 0}#e1::backdrop{background:#102d2588}</style><button id="leaveExam" style="float:right">Закрыть</button><b style="line-height:48px">ЕГЭ · № 1</b><div style="clear:both">'+html+'</div>'
-el('leaveExam').onclick=()=>dlg.close();dlg.scrollTop=0
+dlg.innerHTML='<style>#e1 button,#e1 select{min-height:44px;max-width:100%;margin:4px 0;font:inherit}#e1 .pick{display:block;width:100%;text-align:left;padding:12px;border:1px solid #aac7b8;border-radius:10px;margin:9px 0;background:#f2f7f3;color:#144732;white-space:normal;height:auto}#e1 .pick[aria-pressed=true],#e1 select:valid:required{background:#155640;color:white}#e1 select{border:1px solid #95b7a7;border-radius:8px}#e1 label{display:grid;grid-template-columns:minmax(0,1fr) 106px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #dfe7df}#e1 p{margin:12px 0}#e1::backdrop{background:#102d2588}</style><button id="leaveExam" style="float:right">Закрыть</button><b style="line-height:48px">Практика ЕГЭ</b><div style="clear:both">'+html+'</div>'
+if(!el('one')){let back=document.createElement('button');back.textContent='К заданиям';back.onclick=hub;dlg.append(back)}
+ el('leaveExam').onclick=()=>dlg.close();dlg.scrollTop=0
 }
 function menu(){
  page('<h2>События и годы</h2><p>5 заданий · до 10 первичных баллов</p><select aria-label="Период" id="period1"><option value="-1">Все эпохи</option>'+epochs.map((t,i)=>count(bank.filter(c=>c.e===i))>=6?'<option value="'+i+'">'+esc(t)+'</option>':'').join('')+'</select><p>Подбери год для каждого события. Два года лишние. Ответы здесь не меняют расписание повторений.</p><button id="begin1">Начать</button>')
@@ -189,7 +190,7 @@ function next(){
  for(const y of mix(new Set(area.map(c=>c.a)))){if(!years.includes(y))years.push(y);if(years.length===6)break}
  years.sort((a,b)=>parseInt(a)-parseInt(b))
  const key=questions.map(c=>years.indexOf(c.a)+1)
- page('<p>Задание '+round+' из 5 · Набрано '+total+'</p><b>Установи соответствие между событиями и годами.</b><p style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;background:#edf5ee;padding:10px">'+years.map((y,i)=>'<span>'+ (i+1)+') '+esc(y)+'</span>').join('')+'</p>'+questions.map((c,i)=>'<label><span><b>'+'АБВГ'[i]+')</b> '+esc(c.q)+'</span><select><option value="">—</option>'+years.map((_,j)=>'<option>'+(j+1)+'</option>').join('')+'</select></label>').join('')+'<p id="ans1"></p><button id="check1" disabled>Проверить</button>')
+ page('<p>Задание '+round+' из 5 · Набрано '+total+'</p><b>Установи соответствие между событиями и годами.</b><p style="display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;background:#edf5ee;padding:10px">'+years.map((y,i)=>'<span>'+ (i+1)+') '+esc(y)+'</span>').join('')+'</p>'+questions.map((c,i)=>'<label><span><b>'+'АБВГ'[i]+')</b> '+esc(c.q)+'</span><select required><option value="">—</option>'+years.map((_,j)=>'<option value="'+(j+1)+'">'+(j+1)+' · '+parseInt(years[j])+'</option>').join('')+'</select></label>').join('')+'<p id="ans1"></p><button id="check1" disabled>Проверить</button>')
  const inputs=[...dlg.querySelectorAll('select')]
  const values=()=>inputs.map(s=>+s.value)
  const update=()=>{el('ans1').textContent='Ответ  '+values().map(v=>v||'–').join(' ');el('check1').disabled=values().includes(0)}
@@ -200,7 +201,49 @@ function next(){
  page('<h2>'+points+' из 2</h2><p>Твой ответ '+v.join('')+' · Верный '+key.join('')+'</p>'+questions.map((c,i)=>{const ok=v[i]===key[i];if(!ok)errors.set(c.id,c);return '<p style="color:'+(ok?'#155640':'#993623')+'">'+(ok?'✓ ':'✗ ')+esc(c.q)+' — <b>'+esc(c.a)+'</b>'+(ok?'':' (выбрано '+esc(years[v[i]-1])+')')+'</p>'}).join('')+'<button id="next1">'+(round===5?'Итоги':'Дальше')+'</button>')
  el('next1').onclick=next}
 }
-menu();dlg.showModal()
+function hub(){
+ page('<h2>Выбор задания</h2><p>Выбери серию из пяти заданий</p><button class="pick" id="one">№ 1 · События и годы</button><button class="pick" id="two">№ 2 · Хронология</button>')
+ el('one').onclick=menu;el('two').onclick=chronology
+}
+function chronology(){
+ const sets=[
+ [[862,'Призвание варягов'],[988,'Крещение Руси'],[962,'Провозглашение Оттона I императором']],
+ [[1097,'Любечский съезд князей'],[1147,'Первое летописное упоминание Москвы'],[1099,'Взятие Иерусалима крестоносцами в ходе Первого крестового похода']],
+ [[1223,'Битва на Калке'],[1242,'Ледовое побоище'],[1215,'Принятие Великой хартии вольностей в Англии']],
+ [[1380,'Куликовская битва'],[1480,'Стояние на Угре'],[1453,'Взятие Константинополя османами']],
+ [[1547,'Венчание Ивана IV на царство'],[1552,'Взятие Казани войсками Ивана IV'],[1517,'Выступление Мартина Лютера с 95 тезисами']],
+ [[1612,'Освобождение Москвы Вторым ополчением'],[1649,'Принятие Соборного уложения'],[1648,'Заключение Вестфальского мира']],
+ [[1709,'Полтавская битва'],[1721,'Заключение Ништадтского мира'],[1776,'Принятие Декларации независимости США']],
+ [[1785,'Издание Жалованной грамоты дворянству'],[1812,'Бородинское сражение'],[1789,'Взятие Бастилии']],
+ [[1825,'Восстание декабристов'],[1861,'Отмена крепостного права в России'],[1871,'Провозглашение Германской империи']],
+ [[1905,'Начало Первой российской революции'],[1917,'Февральская революция в России'],[1914,'Начало Первой мировой войны']],
+ [[1922,'Образование СССР'],[1936,'Принятие сталинской Конституции СССР'],[1933,'Назначение Гитлера рейхсканцлером']],
+ [[1957,'Запуск первого искусственного спутника Земли'],[1962,'Карибский кризис'],[1949,'Создание НАТО']],
+ [[1985,'Избрание М. С. Горбачёва генеральным секретарём ЦК КПСС'],[1991,'Распад СССР'],[1989,'Падение Берлинской стены']]
+ ]
+ const series=mix(sets).slice(0,5)
+ let i=0,score=0,miss=[]
+ function task(){
+ if(i===5){page('<h2>Результат · '+score+' из 5</h2>'+miss.join('')+'<button id="restart2" class="main">Ещё серия</button>');el('restart2').onclick=chronology;return}
+ const a=mix(series[i++]),key=a.map((_,j)=>j).sort((j,k)=>a[j][0]-a[k][0]),seq=[]
+ page('<p>№ 2 · '+i+' из 5</p><h2>Что произошло раньше?</h2><p>Нажми на события от самого раннего к самому позднему. Повторное нажатие отменит выбор.</p>'+a.map((v,j)=>'<button class="pick event2">'+(j+1)+') '+esc(v[1])+'</button>').join('')+'<p id="order2"></p><button class="main" disabled id="grade2">Проверить</button>')
+ const buttons=[...dlg.querySelectorAll('.event2')]
+ function draw(){
+ buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',seq.includes(j));b.onclick=()=>{if(seq.includes(j))seq.splice(seq.indexOf(j),1);else seq.push(j);draw()}})
+ el('order2').textContent='Ответ  '+[0,1,2].map(j=>seq[j]===undefined?'—':seq[j]+1).join(' → ')
+ el('grade2').disabled=seq.length!==3}
+ draw()
+ el('grade2').onclick=()=>{
+ const ok=String(seq)===String(key);score+=+ok
+ const explain=key.map(j=>'<p><b>'+a[j][0]+' г.</b> · '+esc(a[j][1])+'</p>').join('')
+ if(!ok)miss.push('<hr>'+explain)
+ page('<h2>'+(ok?'Верно · 1 балл':'Ошибка · 0 баллов')+'</h2><p>Твой ответ '+seq.map(j=>j+1).join('')+' · Верный '+key.map(j=>j+1).join('')+'</p>'+explain+'<button class="main" id="next2">'+(i===5?'Итоги':'Дальше')+'</button>')
+ el('next2').onclick=task}
+ }
+ task()
+}
+hub();dlg.showModal()
+
 }
 
 const settings=el('settings141'),details=settings.parentElement
@@ -236,7 +279,7 @@ const settings=el('settings141'),details=settings.parentElement
  if(view==='home')home(true);else catalog()
  notify()
  }
- log('Сборка 14.2 · карточек '+db.length)
+ log('Сборка 14.3 · карточек '+db.length)
  notify();sync()
  setInterval(()=>{if(deferred)refresh()},800)
  setInterval(()=>{if(!document.hidden&&Object.keys(d.pending).length)sync()},15000)
@@ -250,9 +293,10 @@ const settings=el('settings141'),details=settings.parentElement
 
 async function openLibrary(savedKey){go.disabled=true;let phase='key';try{if(!crypto.subtle||!window.DecompressionStream)throw Error('Нужен современный браузер и HTTPS');status.textContent='Проверяем код…';let key=savedKey;if(!key){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.querySelector('#code').value.trim()),'PBKDF2',false,['deriveKey']);key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);}phase='download';status.textContent='Загружаем зашифрованную библиотеку…';const url=new URL('../library13.bin',location.href);let cache=null,response=null;try{cache=await caches.open('history13-stage2-v1');response=await cache.match(url)}catch{}if(!response){response=await fetch(url,{signal:AbortSignal.timeout(120000)});if(!response.ok)throw Error('HTTP '+response.status)}const copy=response.clone();const bytes=await response.arrayBuffer();phase='decrypt';status.textContent='Открываем библиотеку…';const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,bytes);const text=await new Response(new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'))).text();try{if(cache)await cache.put(url,copy);cached=!!cache}catch{}if(profile.trust)try{await keyDB('readwrite',key)}catch{log('Ключ не сохранён')}const oldStore="const progressStore={get(k){return localStorage.getItem('history13pilot:'+k)},set(k,v){localStorage.setItem('history13pilot:'+k,v)}};";if(!text.includes(oldStore))throw Error('Несовместимая библиотека');let patched=text.replace(oldStore,"const progressStore=window.bridge14;");
 const anchor="$('exit9').onclick=()=>location.reload();init();";if(!patched.includes(anchor))throw Error('Несовместимый интерфейс');
-patched=patched.replace(anchor,()=> "init();window.mount14();").replaceAll('13.0 тест','14.2').replace('<head>','<head><meta name=referrer content=no-referrer>');
+patched=patched.replace(anchor,()=> "init();window.mount14();").replaceAll('13.0 тест','14.3').replace('<head>','<head><meta name=referrer content=no-referrer>');
 const reviewAnchor="+meter6()+group+";if(!patched.includes(reviewAnchor))throw Error('Несовместимый каталог');patched=patched.replace(reviewAnchor,"+meter6()+(tab===5?future13(a):'')+group+");
 patched=patched.replace('function catalog(){',`function future13(a){let upcoming=a.filter(c=>state[c.id]&&state[c.id].at>Date.now()).sort((x,y)=>state[x.id].at-state[y.id].at);return '<section class="daily"><strong>Пора повторить: '+a.filter(due).length+' · Ожидают: '+upcoming.length+'</strong><details open><summary>Предстоящие повторения</summary>'+upcoming.slice(0,30).map(c=>'<div class="row"><span>'+esc(c.q)+'</span><small>'+when(state[c.id].at)+'</small></div>').join('')+(upcoming.length>30?'<p>Показаны ближайшие 30</p>':'')+'</details></section>'}function catalog(){`);
+patched=patched.replace('+meter6()+agenda()',()=>"+meter6()+btn('Практика ЕГЭ','window.practice143()','main')+agenda()")
 document.open();document.write(patched);document.close()
 }catch(err){go.disabled=false;status.textContent=phase==='decrypt'?'Проверь код и версию библиотеки.':'Не удалось открыть библиотеку. Повтори попытку.';log(phase+' '+err.name);form.hidden=false}}
 boot().catch(err=>{status.textContent='Не удалось восстановить вход. Выбери способ входа.';log(err.name)})
