@@ -1,0 +1,62 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=referrer content=no-referrer><title>История · Яндекс Диск</title>
+<style>body{max-width:510px;margin:7vh auto;padding:20px;font:17px/1.5 system-ui;color:#184838;background:#f6faf8}button,input{box-sizing:border-box;font:inherit;width:100%;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #aac6bf}button{background:#175c48;color:white;cursor:pointer}button:disabled{opacity:.5}code{overflow-wrap:anywhere}pre{font:14px/1.6 monospace;white-space:pre-wrap}h1{line-height:1.15}</style>
+<b>ИСТОРИЯ ЕГЭ · ПРОВЕРКА</b><h1>Личный прогресс</h1>
+<section id="setup">Адрес возврата для Яндекса<br><code id="address"></code><p>Укажи публичный Client ID приложения. Секрет и токен вводить сюда нельзя.</p><input id="client" placeholder="Client ID" autocomplete="off"><button id="login">Войти через Яндекс</button></section>
+<section hidden id="panel"><p>Только тестовые отметки. Каждая кнопка создаёт свой файл в папке приложения. Учебные результаты останутся без изменений.</p><h2 id="score">Проверяем…</h2><button id="pc">Отметить с компьютера</button><button id="phone">Отметить с телефона</button><button id="read">Обновить</button><button id="exit">Завершить проверку</button></section><pre id="log" role="status"></pre>
+<script>
+const $=id=>document.getElementById(id), back=location.origin+location.pathname, hash=new URLSearchParams(location.hash.slice(1)),state=sessionStorage.getItem('history.oauth.test')
+history.replaceState(null,'',back)
+sessionStorage.removeItem('history.oauth.test')
+$('address').textContent=back
+$('client').value=localStorage.getItem('history.public.client')||''
+$('login').onclick=()=>{
+ const id=$('client').value.trim()
+ if(!/^[a-f0-9]{32}$/i.test(id)||location.protocol!=='https:')return $('log').textContent='Проверь Client ID и открой страницу по HTTPS.'
+ const nonce=crypto.randomUUID()
+ sessionStorage.setItem('history.oauth.test',nonce);localStorage.setItem('history.public.client',id)
+ location.assign('https://oauth.yandex.ru/authorize?'+new URLSearchParams({response_type:'token',client_id:id,redirect_uri:back,state:nonce,force_confirm:'yes'}))
+}
+let token='',busy=false
+const log=s=>$('log').textContent+=s+'\n'
+async function req(url,init={},optional=false){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),16000)
+ try{
+ const r=await fetch(url,{...init,signal:ctl.signal,credentials:'omit',cache:'no-store'})
+ log('HTTP '+r.status)
+ if(optional&&r.status===404)return null
+ if(!r.ok)throw Error('http')
+ return await r.text()
+ }finally{clearTimeout(timer)}
+}
+async function file(device,write=false){
+ const name='history-check-v1-'+device+'.json'
+ log((write?'Запись • ':'Чтение • ')+device)
+ const endpoint='https://cloud-api.yandex.net/v1/disk/resources/'+(write?'upload':'download')+'?path='+encodeURIComponent('app:/'+name)+(write?'&overwrite=true':'')
+ const res=await req(endpoint,{headers:{Authorization:'OAuth '+token}},!write)
+ if(res===null)return 0
+ const url=new URL(JSON.parse(res).href)
+ if(url.protocol!=='https:'||!/(^|\.)yandex\.(ru|net|com)$/.test(url.hostname))throw Error('host')
+ log('Передача файла')
+ const data=await req(url.href,write?{method:'PUT',body:JSON.stringify({device,at:Date.now()})}:{})
+ if(write)return
+ const x=JSON.parse(data)
+ if(x.device!==device||!Number.isSafeInteger(x.at))throw Error('data')
+ log(device+' · '+new Date(x.at).toLocaleString('ru-RU'));return 1
+}
+async function sync(device){
+ if(busy)return
+ busy=true;$('log').textContent='';$('score').textContent='Проверяем…'
+ for(const id of ['pc','phone','read'])$(id).disabled=true
+ try{
+ if(device)await file(device,true)
+ const total=await file('pc')+await file('phone')
+ $('score').textContent='Отметки · '+total+' из 2'
+ }catch(e){$('score').textContent='Проверка прервана';log(e.name==='AbortError'?'Тайм-аут':e.name==='TypeError'?'Сеть или ограничения браузера':e.message==='http'?'Ошибка запроса':'Неожиданный ответ')}
+ finally{busy=false;for(const id of ['pc','phone','read'])$(id).disabled=false}
+}
+$('exit').onclick=()=>location.replace(back)
+for(const id of ['pc','phone','read'])$(id).onclick=()=>sync(id==='read'?null:id)
+if(hash.has('access_token')&&state&&state===hash.get('state')){
+ token=hash.get('access_token');hash.delete('access_token');$('setup').hidden=true;$('panel').hidden=false;sync()
+}else if(hash.size)log('Вход не подтверждён. Повтори вход в этой вкладке.')
+</script></html>
