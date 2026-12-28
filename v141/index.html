@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="192.png"><meta name="theme-color" content="#155640"><title>История ЕГЭ — 14.4</title><style>body{font:16px system-ui;background:#f7f8f3;color:#153e32;margin:0;padding:24px}main{max-width:420px;margin:8vh auto;background:white;border:1px solid #ddd;border-radius:20px;padding:24px}input,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;border-radius:8px;margin:8px 0}input{border:1px solid #aaa}button{background:#185843;color:white;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}small{color:#53645d}</style><main><h1>История ЕГЭ</h1><p>14.4 · синхронизация прогресса</p><section id="ya"><label><input style="width:auto" id="trust" type=checkbox checked> Запомнить вход на личном устройстве</label><button id="yaLogin">Войти через Яндекс</button><button id="localLogin" type="button">Продолжить локально</button><p id="yaStatus" role="status"></p></section><form id="unlock" hidden><label>Код доступа<input id="code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="go">Открыть тренажёр</button></form><p id="status" role="status"></p><details><summary>Диагностика</summary><pre id="diag13" style="white-space:pre-wrap"></pre></details><small>На общем устройстве нажми «Выйти» после занятия.</small></main><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="192.png"><meta name="theme-color" content="#155640"><title>История ЕГЭ — 14.5</title><style>body{font:16px system-ui;background:#f7f8f3;color:#153e32;margin:0;padding:24px}main{max-width:420px;margin:8vh auto;background:white;border:1px solid #ddd;border-radius:20px;padding:24px}input,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;border-radius:8px;margin:8px 0}input{border:1px solid #aaa}button{background:#185843;color:white;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}small{color:#53645d}</style><main><h1>История ЕГЭ</h1><p>14.5 · синхронизация прогресса</p><section id="ya"><label><input style="width:auto" id="trust" type=checkbox checked> Запомнить вход на личном устройстве</label><button id="yaLogin">Войти через Яндекс</button><button id="localLogin" type="button">Продолжить локально</button><p id="yaStatus" role="status"></p></section><form id="unlock" hidden><label>Код доступа<input id="code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="go">Открыть тренажёр</button></form><p id="status" role="status"></p><details><summary>Диагностика</summary><pre id="diag13" style="white-space:pre-wrap"></pre></details><small>На общем устройстве нажми «Выйти» после занятия.</small></main><script>
 (()=>{
 const salt=Uint8Array.from(atob('mj0YcQSWpLjXkDymk0lX8g=='),c=>c.charCodeAt(0)),iv=Uint8Array.from(atob('G7IwHJ/IXsiCabu4'),c=>c.charCodeAt(0));const form=document.querySelector('#unlock'),status=document.querySelector('#status'),go=document.querySelector('#go');
 async function keyDB(mode,value){return new Promise((resolve,reject)=>{const r=indexedDB.open('history14-keys',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('keys',mode),store=tx.objectStore('keys'),req=mode==='readonly'?store.get('library-v1'):value?store.put(value,'library-v1'):store.delete('library-v1');tx.oncomplete=()=>{db.close();resolve(req.result)};tx.onerror=()=>{db.close();reject(tx.error)}}})}
@@ -152,7 +152,7 @@ window.mount14=()=>{
 
  const panel=el('account9')
  panel.style.justifyContent='flex-start'
- panel.innerHTML='<span role=status id=cloud14></span><details><summary>Настройки</summary><div id=settings141><strong>История · 14.4</strong><span id=offline141>Проверяем офлайн-доступ…</span><span id=full141></span><button id=now14>Синхронизировать сейчас</button><button id=login14>Войти через Яндекс</button><button id=backup14>Скачать прогресс</button><button id=merge14>Добавить из копии</button><input id=file14 hidden type=file accept=".json"><button id=leave14>Выйти</button><details style="width:100%"><summary>Диагностика</summary><pre style="white-space:pre-wrap" id=diag13></pre><button id=copy14>Скопировать диагностику</button></details></div></details>'
+ panel.innerHTML='<span role=status id=cloud14></span><details><summary>Настройки</summary><div id=settings141><strong>История · 14.5</strong><span id=offline141>Проверяем офлайн-доступ…</span><span id=full141></span><button id=now14>Синхронизировать сейчас</button><button id=login14>Войти через Яндекс</button><button id=backup14>Скачать прогресс</button><button id=merge14>Добавить из копии</button><input id=file14 hidden type=file accept=".json"><button id=leave14>Выйти</button><details style="width:100%"><summary>Диагностика</summary><pre style="white-space:pre-wrap" id=diag13></pre><button id=copy14>Скопировать диагностику</button></details></div></details>'
  const d=store.data
  const launchExam=document.createElement('button')
 launchExam.textContent='ЕГЭ № 1'
@@ -202,8 +202,70 @@ function next(){
  el('next1').onclick=next}
 }
 function series34(num){
-const third=num===3
-const bank=(third? `Реформы княгини Ольги|Установление уроков и погостов
+const third=num!==4
+const bank=(num===5?`Объединение Новгорода и Киева в 882 г.|Олег Вещий
+Введение уроков и погостов|Княгиня Ольга
+Разгром Хазарского каганата в X в.|Святослав Игоревич
+Крещение Руси в 988 г.|Владимир Святославич
+Разгром печенегов под Киевом в 1036 г.|Ярослав Мудрый
+Организация съезда князей в Любече|Владимир Мономах
+Поход на половцев в 1185 г., описанный в «Слове о полку Игореве»|Игорь Святославич
+Победа русских войск на Чудском озере в 1242 г.|Александр Невский
+Победа над войском Мамая на Куликовом поле|Дмитрий Донской
+Стояние на реке Угре|Иван III
+Присоединение Пскова к Московскому государству в 1510 г.|Василий III
+Учреждение опричнины|Иван IV
+Организация Второго ополчения в Нижнем Новгороде|Кузьма Минин
+Переяславская рада 1654 г.|Богдан Хмельницкий
+Церковная реформа в России в 1650-е гг.|Патриарх Никон
+Заключение Нерчинского договора с Китаем|Ф. А. Головин
+Руководство русскими войсками в Полтавской битве|Пётр I
+Открытие Московского университета в 1755 г.|М. В. Ломоносов
+Командование русским флотом в сражении у мыса Калиакрия|Ф. Ф. Ушаков
+Руководство переходом русских войск через Альпы в 1799 г.|А. В. Суворов
+Принятие решения об оставлении Москвы на совете в Филях|М. И. Кутузов
+Руководство работой по составлению Свода законов Российской империи|М. М. Сперанский
+Командование русской эскадрой в Синопском сражении|П. С. Нахимов
+Подписание манифеста об отмене крепостного права в России|Александр II
+Проведение денежной реформы 1897 г.|С. Ю. Витте
+Проведение аграрной реформы, начатой указом 9 ноября 1906 г.|П. А. Столыпин
+Командование Юго-Западным фронтом при прорыве австро-венгерской обороны в 1916 г.|А. А. Брусилов
+Руководство обороной Сталинграда в качестве командующего 62-й армией|В. И. Чуйков
+Подписание акта о безоговорочной капитуляции Германии от имени СССР в Карлсхорсте|Г. К. Жуков
+Первый полёт человека в космос|Ю. А. Гагарин
+Первый выход человека в открытый космос|А. А. Леонов
+Избрание первого Президента СССР|М. С. Горбачёв`:num===7?`«Слово о законе и благодати»|Автор произведения — митрополит Иларион.
+«Слово о полку Игореве»|В основе сюжета лежит неудачный поход новгород-северского князя на половцев в 1185 г.
+«Задонщина»|Произведение прославляет победу русского войска над Мамаем в 1380 г.
+«Хожение за три моря»|Автор описал своё путешествие в Индию в XV в.
+«Житие протопопа Аввакума»|Автобиографическое произведение одного из лидеров старообрядчества.
+«Недоросль»|В этой комедии Д. И. Фонвизин высмеял нравы провинциального дворянства.
+«Путешествие из Петербурга в Москву»|За публикацию этой книги А. Н. Радищев был отправлен в ссылку в Сибирь.
+«Горе от ума»|Автор комедии служил дипломатом и погиб в Тегеране в 1829 г.
+«Капитанская дочка»|В основе сюжета произведения А. С. Пушкина лежат события восстания Е. И. Пугачёва.
+«Мёртвые души»|Главный герой поэмы Н. В. Гоголя скупает числящихся живыми умерших крестьян.
+«Война и мир»|В романе-эпопее показаны Аустерлицкое и Бородинское сражения.
+«Идиот»|Главный герой этого романа Ф. М. Достоевского — князь Мышкин.
+«Дни Турбиных»|Действие пьесы М. А. Булгакова происходит в Киеве в годы Гражданской войны.
+«Тихий Дон»|В романе М. А. Шолохова показана судьба семьи Мелеховых.
+Церковь Покрова на Нерли|Белокаменный храм возведён близ Боголюбова в годы княжения Андрея Боголюбского.
+Успенский собор Московского Кремля|Здание построено Аристотелем Фиораванти по приглашению Ивана III.
+Покровский собор на Красной площади|Храм возведён в память о взятии Казани войсками Ивана IV.
+Церковь Вознесения в Коломенском|Шатровый храм XVI в., строительство которого традиционно связывают с рождением наследника Василия III.
+Зимний дворец в Санкт-Петербурге|Существующее здание возведено по проекту Ф. Б. Растрелли в стиле барокко.
+Казанский собор в Санкт-Петербурге|Храм построен по проекту А. Н. Воронихина. Здесь похоронен М. И. Кутузов.
+Исаакиевский собор в Санкт-Петербурге|Современное здание возводилось в течение 40 лет по проекту О. Монферрана.
+«Медный всадник» (памятник)|Конный монумент Петру I создан по замыслу Э. М. Фальконе.
+Памятник Минину и Пожарскому в Москве|Скульптурная группа работы И. П. Мартоса была открыта в 1818 г.
+«Рабочий и колхозница»|Скульптура В. И. Мухиной венчала советский павильон на Всемирной выставке в Париже в 1937 г.
+«Троица» Андрея Рублёва|На иконе изображены три ангела за трапезой у дуба Мамврийского.
+«Последний день Помпеи»|Полотно К. П. Брюллова посвящено гибели античного города при извержении Везувия.
+«Бурлаки на Волге»|На картине И. Е. Репина изображены люди, тянущие судно против течения.
+«Боярыня Морозова»|В. И. Суриков обратился в этой картине к событиям церковного раскола XVII в.
+«Девочка с персиками»|Моделью для портрета работы В. А. Серова стала дочь С. И. Мамонтова.
+«Броненосец „Потёмкин“»|Фильм С. М. Эйзенштейна посвящён восстанию моряков в 1905 г.
+«Летят журавли»|Картина М. К. Калатозова удостоена «Золотой пальмовой ветви» Каннского кинофестиваля.
+«А зори здесь тихие…» (фильм 1972 г.)|С. И. Ростоцкий экранизировал повесть Б. Л. Васильева о девушках-зенитчицах.`:third? `Реформы княгини Ольги|Установление уроков и погостов
 Правление Ярослава Мудрого|Разгром печенегов под Киевом в 1036 г.
 Борьба с западными рыцарями в XIII в.|Ледовое побоище
 Борьба Москвы с Мамаем|Битва на реке Воже
@@ -263,13 +325,13 @@ function task(){
  const key=answers.map(a=>opts.indexOf(a)+1),abc='АБВГДЕ'
  let n=0
  function layout(done){
- return '<div class="grid34 '+(third?'pair34':'')+'">'+(third?['Процесс','Факт']:['Место','Событие','Время']).map(t=>'<b>'+t+'</b>').join('')+vals.map((r,j)=>r.map((v,k)=>{
+ return '<div class="grid34 '+(third?'pair34':'')+'">'+(num===5?['Событие','Участник']:num===7?['Памятник культуры','Признак']:third?['Процесс','Факт']:['Место','Событие','Время']).map(t=>'<b>'+t+'</b>').join('')+vals.map((r,j)=>r.map((v,k)=>{
  if(!missing[j].includes(k))return '<div>'+esc(v)+'</div>'
  const m=n++,letter=abc[m]
- return done?'<div style="background:'+(done[m]===key[m]?'#e1f4e7':'#ffe6d9')+'"><b>'+letter+' · '+key[m]+'</b> '+esc(v)+'</div>':'<div><select aria-label="'+letter+'" required><option value="">'+letter+' —</option>'+opts.map((_,z)=>'<option value="'+(z+1)+'">'+letter+' '+(z+1)+'</option>').join('')+'</select></div>'
+ return done?'<div style="background:'+(done[m]===key[m]?'#e1f4e7':'#ffe6d9')+'"><b>'+letter+' · '+key[m]+'</b> '+esc(v)+'</div>':'<div><b style="display:block">'+letter+'</b><select aria-label="'+letter+'" required><option value="">—</option>'+opts.map((_,z)=>'<option value="'+(z+1)+'">'+(z+1)+'</option>').join('')+'</select></div>'
  }).join('')).join('')+'</div>'
  }
- page('<style>.grid34{display:grid;grid-template-columns:27% 44% 29%;font-size:clamp(13px,3vw,16px);line-height:1.35}.grid34.pair34{grid-template-columns:68% 32%}.grid34>*{padding:5px;border:1px solid #d5e5dd;overflow-wrap:anywhere;align-content:center}.grid34>b{background:#edf5ee}#e1 .grid34 select{width:100%;padding:2px;font:inherit;min-width:0}.opts34{padding-left:24px}.opts34 li{padding:4px}</style><p>№ '+num+' · '+(++i)+' из 5 · Набрано '+total+'</p><b>'+(third?'Подбери к каждому процессу соответствующий факт.':'Заполни пропуски в таблице по списку элементов.')+'</b>'+layout(null)+'<ol class="opts34">'+opts.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol><p id="resp34"></p><button class="main" disabled id="grade34">Проверить</button>')
+ page('<style>.grid34{display:grid;grid-template-columns:27% 44% 29%;font-size:clamp(13px,3vw,16px);line-height:1.35}.grid34.pair34{grid-template-columns:68% 32%}.grid34>*{padding:5px;border:1px solid #d5e5dd;overflow-wrap:anywhere;align-content:center}.grid34>b{background:#edf5ee}#e1 .grid34 select{width:100%;padding:2px;font:inherit;min-width:0}.opts34{padding-left:24px}.opts34 li{padding:4px}</style><p>№ '+num+' · '+(++i)+' из 5 · Набрано '+total+'</p><b>'+(num===5?'Подбери участника каждого события.':num===7?'Подбери характеристику каждого памятника культуры.':third?'Подбери к каждому процессу соответствующий факт.':'Заполни пропуски в таблице по списку элементов.')+'</b>'+layout(null)+'<ol class="opts34">'+opts.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol><p id="resp34"></p><button class="main" disabled id="grade34">Проверить</button>')
  const style=dlg.querySelector('.grid34').previousElementSibling
  const css=dlg.querySelectorAll('style')[1].outerHTML
  const inputs=[...dlg.querySelectorAll('select')],read=()=>inputs.map(s=>+s.value)
@@ -285,8 +347,8 @@ task()
 }
 
 function hub(){
- page('<h2>Выбор задания</h2><p>Выбери серию из пяти заданий</p><button class="pick" id="one">№ 1 · События и годы</button><button class="pick" id="two">№ 2 · Хронология</button><button class="pick" id="three">№ 3 · Процессы и факты</button><button class="pick" id="four">№ 4 · Историческая таблица</button>')
- el('one').onclick=menu;el('two').onclick=chronology;el('three').onclick=()=>series34(3);el('four').onclick=()=>series34(4)
+ page('<h2>Выбор задания</h2><p>Выбери серию из пяти заданий</p><button class="pick" id="one">№ 1 · События и годы</button><button class="pick" id="two">№ 2 · Хронология</button><button class="pick" id="three">№ 3 · Процессы и факты</button><button class="pick" id="four">№ 4 · Историческая таблица</button><button class="pick" id="five">№ 5 · События и участники</button><button class="pick" id="seven">№ 7 · Культура</button>')
+ el('one').onclick=menu;el('two').onclick=chronology;el('three').onclick=()=>series34(3);el('four').onclick=()=>series34(4);el('five').onclick=()=>series34(5);el('seven').onclick=()=>series34(7)
 }
 function chronology(){
  const sets=[
@@ -362,7 +424,7 @@ const settings=el('settings141'),details=settings.parentElement
  if(view==='home')home(true);else catalog()
  notify()
  }
- log('Сборка 14.4 · карточек '+db.length)
+ log('Сборка 14.5 · карточек '+db.length)
  notify();sync()
  setInterval(()=>{if(deferred)refresh()},800)
  setInterval(()=>{if(!document.hidden&&Object.keys(d.pending).length)sync()},15000)
@@ -376,7 +438,7 @@ const settings=el('settings141'),details=settings.parentElement
 
 async function openLibrary(savedKey){go.disabled=true;let phase='key';try{if(!crypto.subtle||!window.DecompressionStream)throw Error('Нужен современный браузер и HTTPS');status.textContent='Проверяем код…';let key=savedKey;if(!key){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.querySelector('#code').value.trim()),'PBKDF2',false,['deriveKey']);key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);}phase='download';status.textContent='Загружаем зашифрованную библиотеку…';const url=new URL('../library13.bin',location.href);let cache=null,response=null;try{cache=await caches.open('history13-stage2-v1');response=await cache.match(url)}catch{}if(!response){response=await fetch(url,{signal:AbortSignal.timeout(120000)});if(!response.ok)throw Error('HTTP '+response.status)}const copy=response.clone();const bytes=await response.arrayBuffer();phase='decrypt';status.textContent='Открываем библиотеку…';const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,bytes);const text=await new Response(new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'))).text();try{if(cache)await cache.put(url,copy);cached=!!cache}catch{}if(profile.trust)try{await keyDB('readwrite',key)}catch{log('Ключ не сохранён')}const oldStore="const progressStore={get(k){return localStorage.getItem('history13pilot:'+k)},set(k,v){localStorage.setItem('history13pilot:'+k,v)}};";if(!text.includes(oldStore))throw Error('Несовместимая библиотека');let patched=text.replace(oldStore,"const progressStore=window.bridge14;");
 const anchor="$('exit9').onclick=()=>location.reload();init();";if(!patched.includes(anchor))throw Error('Несовместимый интерфейс');
-patched=patched.replace(anchor,()=> "init();window.mount14();").replaceAll('13.0 тест','14.4').replace('<head>','<head><meta name=referrer content=no-referrer>');
+patched=patched.replace(anchor,()=> "init();window.mount14();").replaceAll('13.0 тест','14.5').replace('<head>','<head><meta name=referrer content=no-referrer>');
 const reviewAnchor="+meter6()+group+";if(!patched.includes(reviewAnchor))throw Error('Несовместимый каталог');patched=patched.replace(reviewAnchor,"+meter6()+(tab===5?future13(a):'')+group+");
 patched=patched.replace('function catalog(){',`function future13(a){let upcoming=a.filter(c=>state[c.id]&&state[c.id].at>Date.now()).sort((x,y)=>state[x.id].at-state[y.id].at);return '<section class="daily"><strong>Пора повторить: '+a.filter(due).length+' · Ожидают: '+upcoming.length+'</strong><details open><summary>Предстоящие повторения</summary>'+upcoming.slice(0,30).map(c=>'<div class="row"><span>'+esc(c.q)+'</span><small>'+when(state[c.id].at)+'</small></div>').join('')+(upcoming.length>30?'<p>Показаны ближайшие 30</p>':'')+'</details></section>'}function catalog(){`);
 patched=patched.replace('+meter6()+agenda()',()=>"+meter6()+btn('Практика ЕГЭ','window.practice143()','main')+agenda()")
