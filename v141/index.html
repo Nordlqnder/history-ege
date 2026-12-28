@@ -1,0 +1,211 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="192.png"><meta name="theme-color" content="#155640"><title>История ЕГЭ — 14.1</title><style>body{font:16px system-ui;background:#f7f8f3;color:#153e32;margin:0;padding:24px}main{max-width:420px;margin:8vh auto;background:white;border:1px solid #ddd;border-radius:20px;padding:24px}input,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;border-radius:8px;margin:8px 0}input{border:1px solid #aaa}button{background:#185843;color:white;border:0}button:disabled{opacity:.5}[hidden]{display:none!important}small{color:#53645d}</style><main><h1>История ЕГЭ</h1><p>14.1 · синхронизация прогресса</p><section id="ya"><label><input style="width:auto" id="trust" type=checkbox checked> Запомнить вход на личном устройстве</label><button id="yaLogin">Войти через Яндекс</button><button id="localLogin" type="button">Продолжить локально</button><p id="yaStatus" role="status"></p></section><form id="unlock" hidden><label>Код доступа<input id="code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="go">Открыть тренажёр</button></form><p id="status" role="status"></p><details><summary>Диагностика</summary><pre id="diag13" style="white-space:pre-wrap"></pre></details><small>На общем устройстве нажми «Выйти» после занятия.</small></main><script>
+(()=>{
+const salt=Uint8Array.from(atob('mj0YcQSWpLjXkDymk0lX8g=='),c=>c.charCodeAt(0)),iv=Uint8Array.from(atob('G7IwHJ/IXsiCabu4'),c=>c.charCodeAt(0));const form=document.querySelector('#unlock'),status=document.querySelector('#status'),go=document.querySelector('#go');
+async function keyDB(mode,value){return new Promise((resolve,reject)=>{const r=indexedDB.open('history14-keys',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('keys',mode),store=tx.objectStore('keys'),req=mode==='readonly'?store.get('library-v1'):value?store.put(value,'library-v1'):store.delete('library-v1');tx.oncomplete=()=>{db.close();resolve(req.result)};tx.onerror=()=>{db.close();reject(tx.error)}}})}
+const offlineReady=navigator.serviceWorker?.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>true).catch(()=>false)
+let cached=false,reconnect=false
+const el=x=>document.getElementById(x),ls=localStorage,ss=sessionStorage,uid=()=>crypto.randomUUID()
+const logs=[],log=x=>{logs.push(new Date().toLocaleTimeString()+' '+x);if(logs.length>75)logs.shift();if(el('diag13'))el('diag13').textContent=logs.join('\n')}
+const url14=location.origin+location.pathname,session='history14.session',nonce='history141.state'
+let profile,store,active=true
+function login(){
+ const state=uid();ss.setItem(nonce,JSON.stringify({state,trust:el('trust')?.checked??profile.trust}))
+ location.assign('https://oauth.yandex.ru/authorize?'+new URLSearchParams({response_type:'token',client_id:'77de7bedca5e4a7e9cde6087c01385ee',redirect_uri:url14,state,force_confirm:'yes'}))
+}
+async function logout(){
+ active=false;ls.removeItem(session);ss.removeItem(session);ss.removeItem(nonce)
+ try{await keyDB('readwrite',null)}catch{}
+ location.replace(url14)
+}
+async function enter(p){
+ profile=p;store=window.bridge14=createStore(p.account)
+ ls.removeItem(session);ss.removeItem(session);(p.trust?ls:ss).setItem(session,JSON.stringify(p))
+ el('ya').hidden=true;form.hidden=false;const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Сменить профиль';cancel.onclick=logout;form.append(cancel)
+ let k;if(!p.trust)try{await keyDB('readwrite',null)}catch{};if(p.trust)try{k=await keyDB('readonly')}catch{}
+ if(k)await openLibrary(k)
+}
+async function boot(){
+ el('yaLogin').onclick=login;el('localLogin').onclick=()=>enter({account:'guest-'+uid(),trust:el('trust').checked})
+ form.onsubmit=e=>{e.preventDefault();openLibrary(null)}
+ const q=new URLSearchParams(location.hash.slice(1)),auth=JSON.parse(ss.getItem(nonce)||'null')
+ if(q.has('access_token')||q.has('error')){
+ history.replaceState(null,'',url14);ss.removeItem(nonce)
+ if(!auth||auth.state!==q.get('state')||!q.get('access_token')){status.textContent='Вход не подтверждён. Повтори вход в этой вкладке.';return}
+ const token=q.get('access_token'),digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))
+ const account='oauth-'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+ return enter({account,token,trust:auth.trust,expires:Date.now()+1000*(Number(q.get('expires_in'))||3600)})
+ }
+ let p=JSON.parse(ss.getItem(session)||ls.getItem(session)||'null')
+ if(p)await enter(p)
+}
+addEventListener('storage',ev=>{if(ev.key===session&&profile?.trust&&ev.newValue!==JSON.stringify(profile))location.replace(url14)})
+const cards='history.max.v3',cycles='history.cycles.v6',games='history.games.4'
+function createStore(account){
+ const key='history14:'+account
+ let data=JSON.parse(ls.getItem(key)||'null')||{records:{},pending:{},seen:{},clock:0,last:0}
+ if(!ls.getItem(key)&&account.startsWith('oauth-')){
+ const prefix='history13sync:'+account+':'
+ Object.assign(data.records,JSON.parse(ls.getItem(prefix+'records')||'{}'),JSON.parse(ls.getItem(prefix+'pending')||'{}'))
+ data.pending={...data.records}
+ }
+ const persist=()=>ls.setItem(key,JSON.stringify(data))
+ for(const r of Object.values(data.records))data.clock=Math.max(data.clock,r.t)
+ const device=uid()
+ const split=(k,v)=>{let o={};if(k==='history.cycles.v6'){for(const x of ['size','goal'])if(v[x]!==undefined)o[k+'|'+x]=v[x];for(const [d,a] of Object.entries(v.days||{}))for(const id of a)o[k+'|day|'+d+'|'+id]=true}else for(const [id,x] of Object.entries(v))o[k+'|'+id]=x;return o};
+ const base={};function get(k){let o=k==='history.cycles.v6'?{days:{}}:{};for(const [id,r] of Object.entries(data.records)){if(!id.startsWith(k+'|')||r.v===null)continue;const p=id.slice(k.length+1).split('|');if(p[0]==='day'){(o.days[p[1]]??=[]).push(p[2])}else o[p[0]]=r.v}base[k]=split(k,o);return JSON.stringify(o)}
+ function set(k,s){
+ const before=base[k]||{},after=base[k]=split(k,JSON.parse(s))
+ let changed=false
+ for(const id of new Set([...Object.keys(before),...Object.keys(after)])){
+ const v=after[id]??null;if(JSON.stringify(before[id]??null)===JSON.stringify(v))continue
+ if(k===games&&v!==null&&data.records[id]?.v>v)continue
+ data.records[id]=data.pending[id]={v,t:data.clock=Math.max(Date.now(),data.clock+1),id:device};changed=true
+ }
+ if(changed){try{persist()}catch(e){log('Не хватает места для сохранения');throw e}notify()}
+ }
+ function merge(name,rows){
+ if(!rows||typeof rows!=='object'||Array.isArray(rows))throw Error('Формат файла')
+ for(const [k,r] of Object.entries(rows)){
+ const [type,id]=k.split('|')
+ if(![cards,cycles,games].includes(type)||!id||/(__proto__|constructor|prototype)/.test(k)||!Number.isSafeInteger(r?.t)||typeof r.id!=='string')throw Error('Формат записи')
+ if(r.v!==null){
+ if(type===cards&&(!Number.isInteger(r.v?.s)||r.v.s<0||r.v.s>6||!Number.isSafeInteger(r.v.at)||r.v.at<0||r.v.at>8640000000000000))throw Error('Формат карточки')
+ if(type===games&&!Number.isFinite(r.v))throw Error('Формат игры')
+ if(type===cycles&&!['day','goal','size'].includes(id))throw Error('Формат цели')
+ }}
+ for(const [k,r] of Object.entries(rows)){
+ data.clock=Math.max(data.clock,r.t)
+ const b=data.records[k]
+ if(!b||(k.startsWith(games+'|')&&b.v!==null&&r.v!==null?r.v>b.v:r.t>b.t||r.t===b.t&&r.id>b.id))data.records[k]=r
+ }
+ data.seen[name]=true;persist()
+ }
+ return {get,set,data,merge,persist}
+}
+const api='https://cloud-api.yandex.net/v1/disk/resources'
+async function req(url,init={}){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),16000),t=Date.now()
+ try{
+ const r=await fetch(url,{...init,signal:ctl.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'})
+ const s=await r.text();log('HTTP '+r.status+' · '+(Date.now()-t)+' мс')
+ if(!r.ok)throw Error('HTTP '+r.status)
+ return s
+ }finally{clearTimeout(timer)}
+}
+const authReq=url=>req(url,{headers:{Authorization:'OAuth '+profile.token}})
+async function retry(fn){
+ for(let i=1;i<=3;i++)try{return await fn()}catch(e){
+ const reason=e.name==='AbortError'?'Тайм-аут':e.name==='TypeError'?'Ошибка сети':e.name==='SyntaxError'?'Неверный JSON':e.message
+ log('Попытка '+i+' · '+reason)
+ if(i===3||/401|403/.test(reason)||!active)throw Error(reason)
+ await new Promise(r=>setTimeout(r,700*i))
+ }}
+async function transfer(name,body){
+ const write=!!body
+ return retry(async()=>{
+ log(write?'Запись · ссылка':'Чтение · ссылка')
+ const endpoint=api+'/'+(write?'upload':'download')+'?path='+encodeURIComponent('app:/'+name)+(write?'&overwrite=true':'')
+ const url=new URL(JSON.parse(await authReq(endpoint)).href)
+ if(url.protocol!=='https:'||!/(^|\.)yandex\.(ru|net|com)$/.test(url.hostname))throw Error('Неизвестный адрес')
+ log('Передача файла')
+ const data=await req(url.href,write?{method:'PUT',body}:{})
+ if(!write)return JSON.parse(data)
+ })
+}
+let busy=false,msg='',notify=()=>{},refresh=()=>{},deferred=false
+async function sync(){
+ if(!profile.token||busy||!active||!navigator.onLine)return
+ busy=true;msg='Обмен с Диском…';notify()
+ const d=store.data
+ try{
+ if(Date.now()>profile.expires)throw Error('Войди заново')
+ const batch={...d.pending}
+ if(Object.keys(batch).length){
+ const name='history14-event-'+uid()+'.json'
+ await transfer(name,JSON.stringify({version:1,records:batch}))
+ d.seen[name]=true
+ for(const k in batch)if(d.pending[k]===batch[k])delete d.pending[k]
+ store.persist()
+ }
+ let offset=0
+ while(active){
+ log('Список изменений · '+offset)
+ const list=await retry(async()=>JSON.parse(await authReq(api+'?path=app%3A%2F&limit=100&sort=name&offset='+offset)))
+ const items=list._embedded?.items
+ if(!Array.isArray(items))throw Error('Список недоступен')
+ for(const {name} of items){
+ if(!/^history1[34]-event-[a-f0-9-]+\.json$/.test(name)||d.seen[name])continue
+ const file=await transfer(name)
+ if(file.version!==1)throw Error('Версия файла')
+ if(!active)return
+ store.merge(name,file.records);deferred=true
+ }
+ offset+=items.length
+ if(!items.length||offset>=(list._embedded.total??Infinity)||items.length<100&&!list._embedded.total)break
+ }
+ d.last=Date.now();store.persist();msg=''
+ }catch(e){msg='Обмен не завершён · '+(e.message==='HTTP 401'?'Повтори вход':e.message)}
+ finally{busy=false;refresh();notify();if(reconnect){reconnect=false;setTimeout(sync,100)}}
+}
+window.mount14=()=>{
+ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="192.png"><meta name="theme-color" content="#155640"><style>#account9{padding:6px 3%;gap:8px}#account9 button{min-height:42px}#settings141{width:100%;padding:8px 0;overflow-wrap:anywhere}#settings141 button{margin:4px}#cloud14{flex:1;font-size:13px}#account9 summary{cursor:pointer;padding:12px 0}#settings141 span{display:block;margin:6px}#diag13{max-height:210px;overflow:auto}</style>')
+
+ const panel=el('account9')
+ panel.style.justifyContent='flex-start'
+ panel.innerHTML='<span role=status id=cloud14></span><details><summary>Настройки</summary><div id=settings141><strong>История · 14.1</strong><span id=offline141>Проверяем офлайн-доступ…</span><span id=full141></span><button id=now14>Синхронизировать сейчас</button><button id=login14>Войти через Яндекс</button><button id=backup14>Скачать прогресс</button><button id=merge14>Добавить из копии</button><input id=file14 hidden type=file accept=".json"><button id=leave14>Выйти</button><details style="width:100%"><summary>Диагностика</summary><pre style="white-space:pre-wrap" id=diag13></pre><button id=copy14>Скопировать диагностику</button></details></div></details>'
+ const d=store.data
+ const settings=el('settings141'),details=settings.parentElement
+ panel.append(settings);settings.hidden=true;details.ontoggle=()=>settings.hidden=!details.open
+ el('now14').hidden=!profile.token;el('now14').onclick=sync
+ el('login14').onclick=()=>{if(confirm('Другой вход может открыть отдельный профиль. Неотправленные ответы останутся в этом профиле. Продолжить?'))login()}
+ el('leave14').onclick=()=>{if(!Object.keys(d.pending).length||confirm('Есть ответы только на устройстве. После выхода они могут стать недоступны. Выйти?'))logout()}
+ el('backup14').onclick=()=>download()
+ el('merge14').onclick=()=>el('file14').click()
+ el('file14').onchange=async ev=>{
+ try{
+ const f=ev.target.files[0];if(!f)return
+ const o=JSON.parse(await f.text())
+ if(o.name!==cards||!['home','catalog'].includes(view)||deferred)throw Error()
+ const add=valid(o.state),days=read6(o.daily).days
+ if(!confirm('Добавить отсутствующие карточки и дни из своей копии? Текущие ответы останутся.'))return
+ state={...add,...state}
+ for(const [day,ids] of Object.entries(days))daily.days[day]=[...new Set([...(daily.days[day]||[]),...ids])]
+ save();persist6();home();notify();sync()
+ }catch{alert('Открой главную страницу и выбери JSON прогресса из тренажёра.')}
+ finally{ev.target.value=''}
+ }
+ el('copy14').onclick=async()=>{try{await navigator.clipboard.writeText(logs.join('\n'));el('copy14').textContent='Скопировано'}catch{getSelection().selectAllChildren(el('diag13'))}}
+ notify=()=>{
+ el('now14').disabled=busy
+ el('cloud14').textContent=!profile.token?'Локальный режим':!navigator.onLine?'Без сети · в очереди '+Object.keys(d.pending).length:busy?'Синхронизация…':msg?'Ошибка обмена':Object.keys(d.pending).length?'К отправке · '+Object.keys(d.pending).length:d.last?'Сохранено · '+new Date(d.last).toLocaleTimeString():'На устройстве'
+ el('full141').textContent='Карточек с прогрессом '+Object.keys(state).length+' · '+(!profile.token?'Только на устройстве':(msg||'Яндекс Диск')+' · в очереди '+Object.keys(d.pending).length+(deferred?' · обновится после занятия':'')+(d.last?' · последний обмен '+new Date(d.last).toLocaleString('ru-RU'):''))
+ }
+ refresh=()=>{
+ if(!deferred||!['home','catalog'].includes(view))return
+ state=valid(JSON.parse(store.get(cards)));daily=read6(JSON.parse(store.get(cycles)));G.loadScores(JSON.parse(store.get(games)))
+ deferred=false
+ if(view==='home')home(true);else catalog()
+ notify()
+ }
+ log('Сборка 14.1 · карточек '+db.length)
+ notify();sync()
+ setInterval(()=>{if(deferred)refresh()},800)
+ setInterval(()=>{if(!document.hidden&&Object.keys(d.pending).length)sync()},15000)
+ setInterval(()=>{if(!document.hidden)sync()},90000)
+ Promise.resolve(offlineReady).then(ok=>el('offline141').textContent=ok&&cached?'Готово к работе без сети':'Офлайн-доступ не подтверждён')
+ addEventListener('offline',notify)
+ addEventListener('online',()=>{notify();if(busy)reconnect=true;else sync()})
+ addEventListener('storage',ev=>{if(ev.key===session&&profile.trust&&ev.newValue!==JSON.stringify(profile))location.replace(url14)})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden||Object.keys(d.pending).length)sync()})
+}
+
+async function openLibrary(savedKey){go.disabled=true;let phase='key';try{if(!crypto.subtle||!window.DecompressionStream)throw Error('Нужен современный браузер и HTTPS');status.textContent='Проверяем код…';let key=savedKey;if(!key){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.querySelector('#code').value.trim()),'PBKDF2',false,['deriveKey']);key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);}phase='download';status.textContent='Загружаем зашифрованную библиотеку…';const url=new URL('../library13.bin',location.href);let cache=null,response=null;try{cache=await caches.open('history13-stage2-v1');response=await cache.match(url)}catch{}if(!response){response=await fetch(url,{signal:AbortSignal.timeout(120000)});if(!response.ok)throw Error('HTTP '+response.status)}const copy=response.clone();const bytes=await response.arrayBuffer();phase='decrypt';status.textContent='Открываем библиотеку…';const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,bytes);const text=await new Response(new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'))).text();try{if(cache)await cache.put(url,copy);cached=!!cache}catch{}if(profile.trust)try{await keyDB('readwrite',key)}catch{log('Ключ не сохранён')}const oldStore="const progressStore={get(k){return localStorage.getItem('history13pilot:'+k)},set(k,v){localStorage.setItem('history13pilot:'+k,v)}};";if(!text.includes(oldStore))throw Error('Несовместимая библиотека');let patched=text.replace(oldStore,"const progressStore=window.bridge14;");
+const anchor="$('exit9').onclick=()=>location.reload();init();";if(!patched.includes(anchor))throw Error('Несовместимый интерфейс');
+patched=patched.replace(anchor,()=> "init();window.mount14();").replaceAll('13.0 тест','14.1').replace('<head>','<head><meta name=referrer content=no-referrer>');
+const reviewAnchor="+meter6()+group+";if(!patched.includes(reviewAnchor))throw Error('Несовместимый каталог');patched=patched.replace(reviewAnchor,"+meter6()+(tab===5?future13(a):'')+group+");
+patched=patched.replace('function catalog(){',`function future13(a){let upcoming=a.filter(c=>state[c.id]&&state[c.id].at>Date.now()).sort((x,y)=>state[x.id].at-state[y.id].at);return '<section class="daily"><strong>Пора повторить: '+a.filter(due).length+' · Ожидают: '+upcoming.length+'</strong><details open><summary>Предстоящие повторения</summary>'+upcoming.slice(0,30).map(c=>'<div class="row"><span>'+esc(c.q)+'</span><small>'+when(state[c.id].at)+'</small></div>').join('')+(upcoming.length>30?'<p>Показаны ближайшие 30</p>':'')+'</details></section>'}function catalog(){`);
+document.open();document.write(patched);document.close()
+}catch(err){go.disabled=false;status.textContent=phase==='decrypt'?'Проверь код и версию библиотеки.':'Не удалось открыть библиотеку. Повтори попытку.';log(phase+' '+err.name);form.hidden=false}}
+boot().catch(err=>{status.textContent='Не удалось восстановить вход. Выбери способ входа.';log(err.name)})
+})()
+</script></html>
