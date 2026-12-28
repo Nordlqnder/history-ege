@@ -1,4 +1,4 @@
-const name='ege141-1',root=self.registration.scope
+const name='ege142-1',root=self.registration.scope
 self.oninstall=e=>e.waitUntil((async()=>{
  const c=await caches.open(name)
  await c.addAll(['index.html','app.webmanifest','192.png','512.png'].map(x=>new Request(root+x,{cache:'reload'})))
